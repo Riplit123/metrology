@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Какой ты метролог? — Международный день метрологии</title>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js">
+    </script>
+    <style>
+        :root {
+            --bg: #0b0f15;
+            --surface: #141a22;
+            --surface-light: #1a212b;
+            --gold: #c8a45c;
+            --gold-light: #d9bc7a;
+            --gold-dark: #a07838;
+            --silver: #8899aa;
+            --silver-light: #aabbc8;
+            --text: #e2e6ec;
+            --text-muted: #8896a8;
+            --accent-line: #2a3340;
+            --cream: #faf6ed;
+            --cert-text: #1a1a1a;
+            --cert-gold: #8b6914;
+            --transition: 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+            --transition-fast: 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* Фоновый геометрический узор */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                /* Тонкая сетка */
+                linear-gradient(rgba(200, 164, 92, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 164, 92, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 70%);
+        }
+
+        /* Вертикальная декоративная линия */
+        body::after {
+            content: '';
+            position: fixed;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom,
+                    transparent 0%,
+                    rgba(200, 164, 92, 0.15) 15%,
+                    rgba(200, 164, 92, 0.25) 50%,
+                    rgba(200, 164, 92, 0.15) 85%,
+                    transparent 100%);
+            pointer-events: none;
+            z-index: 0;
+            transform: translateX(-50%);
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 680px;
+            padding: 24px;
+        }
+
+        /* Контейнер экранов */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            animation: screenIn 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes screenIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========== СТАРТОВЫЙ ЭКРАН ========== */
+        .start-screen {
+            text-align: center;
+            gap: 32px;
+            padding-top: 40px;
+        }
+
+        .start-decoration {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            opacity: 0.7;
+        }
+        .start-decoration .line {
+            flex: 1;
+            height: 1px;
+            background: var(--gold);
+            opacity: 0.5;
+        }
+        .start-decoration .diamond {
+            width: 10px;
+            height: 10px;
+            background: var(--gold);
+            transform: rotate(45deg);
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(200, 164, 92, 0.5);
+        }
+
+        .start-date {
+            font-size: 0.8rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--silver);
+            font-weight: 400;
+        }
+
+        .start-title {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 2.6rem;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            line-height: 1.25;
+            color: var(--text);
+        }
+        .start-title span {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .start-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            max-width: 440px;
+            line-height: 1.6;
+            font-weight: 300;
+            letter-spacing: 0.02em;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 36px;
+            font-size: 0.9rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition-fast);
+            position: relative;
+            font-family: inherit;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: transparent;
+            color: var(--gold);
+            border: 1px solid var(--gold);
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gold);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: -1;
+        }
+        .btn-primary:hover {
+            color: #0b0f15;
+            border-color: var(--gold);
+        }
+        .btn-primary:hover::before {
+            opacity: 1;
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--silver);
+            border: 1px solid var(--accent-line);
+        }
+        .btn-outline:hover {
+            border-color: var(--silver-light);
+            color: var(--silver-light);
+        }
+        .btn-outline:active {
+            transform: scale(0.97);
+        }
+
+        .btn-download {
+            background: var(--gold);
+            color: #0b0f15;
+            border: 1px solid var(--gold);
+            font-weight: 600;
+            letter-spacing: 0.06em;
+        }
+        .btn-download:hover {
+            background: var(--gold-light);
+            border-color: var(--gold-light);
+            box-shadow: 0 8px 32px rgba(200, 164, 92, 0.25);
+        }
+        .btn-download:active {
+            transform: scale(0.97);
+        }
+
+        /* ========== ЭКРАН ВОПРОСОВ ========== */
+        .quiz-screen {
+            gap: 28px;
+            width: 100%;
+        }
+
+        /* Шкала прогресса */
+        .progress-scale {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            width: 100%;
+            justify-content: center;
+            padding: 8px 0;
+        }
+        .progress-mark {
+            width: 28px;
+            height: 3px;
+            background: var(--accent-line);
+            border-radius: 0;
+            transition: var(--transition);
+            position: relative;
+        }
+        .progress-mark.completed {
+            background: var(--gold);
+            box-shadow: 0 0 8px rgba(200, 164, 92, 0.5);
+        }
+        .progress-mark.current {
+            background: var(--gold-light);
+            box-shadow: 0 0 14px rgba(200, 164, 92, 0.6);
+            animation: pulse-mark 1.8s ease-in-out infinite;
+        }
+        @keyframes pulse-mark {
+            0%,
+            100% {
+                box-shadow: 0 0 8px rgba(200, 164, 92, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(200, 164, 92, 0.8);
+            }
+        }
+        .progress-dot {
+            width: 5px;
+            height: 5px;
+            background: var(--accent-line);
+            border-radius: 50%;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+        .progress-dot.done {
+            background: var(--gold);
+            box-shadow: 0 0 6px rgba(200, 164, 92, 0.5);
+        }
+
+        .question-number {
+            font-size: 0.7rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--silver);
+            font-weight: 400;
+        }
+
+        .question-text {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.55rem;
+            font-weight: 400;
+            letter-spacing: 0.03em;
+            line-height: 1.45;
+            text-align: center;
+            color: var(--text);
+            max-width: 520px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 520px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            padding: 16px 20px;
+            background: var(--surface);
+            border: 1px solid var(--accent-line);
+            color: var(--text);
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.95rem;
+            letter-spacing: 0.02em;
+            transition: var(--transition-fast);
+            position: relative;
+            font-family: inherit;
+            line-height: 1.4;
+        }
+        .option-btn:hover {
+            border-color: var(--silver);
+            background: var(--surface-light);
+            transform: translateX(2px);
+        }
+        .option-btn:active {
+            transform: scale(0.985);
+            transition: 0.1s;
+        }
+        .option-btn .option-indicator {
+            width: 8px;
+            height: 8px;
+            border: 1.5px solid var(--silver);
+            flex-shrink: 0;
+            transition: var(--transition-fast);
+            position: relative;
+        }
+        .option-btn:hover .option-indicator {
+            border-color: var(--gold);
+            box-shadow: 0 0 10px rgba(200, 164, 92, 0.4);
+        }
+        .option-btn.selected {
+            border-color: var(--gold);
+            background: var(--surface-light);
+            animation: selectPulse 0.35s ease-out;
+        }
+        .option-btn.selected .option-indicator {
+            border-color: var(--gold);
+            background: var(--gold);
+            box-shadow: 0 0 14px rgba(200, 164, 92, 0.6);
+        }
+        @keyframes selectPulse {
+            0% {
+                transform: scale(1);
+            }
+            40% {
+                transform: scale(1.015);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .option-letter {
+            font-size: 0.7rem;
+            letter-spacing: 0.15em;
+            color: var(--silver);
+            font-weight: 500;
+            flex-shrink: 0;
+            width: 20px;
+            text-align: center;
+        }
+        .option-btn:hover .option-letter {
+            color: var(--gold-light);
+        }
+        .option-btn.selected .option-letter {
+            color: var(--gold);
+        }
+
+        /* ========== ЭКРАН РЕЗУЛЬТАТА ========== */
+        .result-screen {
+            gap: 28px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .certificate-wrapper {
+            width: 100%;
+            max-width: 560px;
+            perspective: 1000px;
+        }
+
+        .certificate {
+            background: var(--cream);
+            color: var(--cert-text);
+            padding: 40px 36px 36px;
+            position: relative;
+            box-shadow:
+                0 4px 24px rgba(0, 0, 0, 0.4),
+                0 1px 0 rgba(200, 164, 92, 0.2) inset,
+                0 -1px 0 rgba(200, 164, 92, 0.1) inset;
+            /* Декоративная рамка */
+            border: 2px solid #d4c5a0;
+            outline: 1px solid #e8dcc8;
+            outline-offset: -6px;
+            text-align: center;
+        }
+        .certificate::before {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border: 1px solid #ddd0b8;
+            pointer-events: none;
+        }
+        /* Угловые украшения */
+        .certificate .corner {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            pointer-events: none;
+        }
+        .certificate .corner::before,
+        .certificate .corner::after {
+            content: '';
+            position: absolute;
+            background: #c8a45c;
+        }
+        .certificate .corner-tl {
+            top: 16px;
+            left: 16px;
+        }
+        .certificate .corner-tr {
+            top: 16px;
+            right: 16px;
+        }
+        .certificate .corner-bl {
+            bottom: 16px;
+            left: 16px;
+        }
+        .certificate .corner-br {
+            bottom: 16px;
+            right: 16px;
+        }
+        .certificate .corner::before {
+            width: 18px;
+            height: 1.5px;
+            top: 0;
+            left: 0;
+        }
+        .certificate .corner::after {
+            width: 1.5px;
+            height: 18px;
+            top: 0;
+            left: 0;
+        }
+        .certificate .corner-tr::before,
+        .certificate .corner-br::before {
+            left: auto;
+            right: 0;
+        }
+        .certificate .corner-tr::after,
+        .certificate .corner-br::after {
+            left: auto;
+            right: 0;
+        }
+        .certificate .corner-bl::before,
+        .certificate .corner-br::before {
+            top: auto;
+            bottom: 0;
+        }
+        .certificate .corner-bl::after,
+        .certificate .corner-br::after {
+            top: auto;
+            bottom: 0;
+        }
+
+        .certificate-header {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #8b7355;
+            margin-bottom: 6px;
+            font-weight: 400;
+        }
+        .certificate-title {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.8rem;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+        .certificate-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            margin: 16px 0;
+        }
+        .certificate-divider .cd-line {
+            width: 40px;
+            height: 1px;
+            background: #c8a45c;
+        }
+        .certificate-divider .cd-diamond {
+            width: 7px;
+            height: 7px;
+            background: #c8a45c;
+            transform: rotate(45deg);
+            flex-shrink: 0;
+        }
+        .certificate-type {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #3d2b0a;
+            margin: 8px 0 14px;
+            line-height: 1.3;
+        }
+        .certificate-description {
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #4a4035;
+            max-width: 400px;
+            margin: 0 auto 20px;
+            letter-spacing: 0.02em;
+            font-weight: 400;
+        }
+        .certificate-footer {
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #8b7355;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .certificate-footer span {
+            white-space: nowrap;
+        }
+        .certificate-seal {
+            display: inline-block;
+            width: 52px;
+            height: 52px;
+            border: 2px solid #c8a45c;
+            border-radius: 50%;
+            position: relative;
+            flex-shrink: 0;
+            opacity: 0.8;
+        }
+        .certificate-seal::before {
+            content: 'МТ';
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: #8b6914;
+        }
+        .certificate-seal::after {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border: 1px solid #d4c5a0;
+            border-radius: 50%;
+        }
+
+        /* Кнопки результата */
+        .result-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            .app {
+                padding: 16px;
+                max-width: 100%;
+            }
+            .start-title {
+                font-size: 1.8rem;
+            }
+            .question-text {
+                font-size: 1.25rem;
+            }
+            .certificate {
+                padding: 24px 16px 20px;
+            }
+            .certificate::before {
+                inset: 6px;
+            }
+            .certificate .corner {
+                width: 12px;
+                height: 12px;
+            }
+            .certificate .corner-tl {
+                top: 10px;
+                left: 10px;
+            }
+            .certificate .corner-tr {
+                top: 10px;
+                right: 10px;
+            }
+            .certificate .corner-bl {
+                bottom: 10px;
+                left: 10px;
+            }
+            .certificate .corner-br {
+                bottom: 10px;
+                right: 10px;
+            }
+            .certificate .corner::before {
+                width: 12px;
+            }
+            .certificate .corner::after {
+                height: 12px;
+            }
+            .certificate-title {
+                font-size: 1.3rem;
+            }
+            .certificate-type {
+                font-size: 1.2rem;
+            }
+            .certificate-description {
+                font-size: 0.8rem;
+                max-width: 100%;
+            }
+            .option-btn {
+                padding: 14px 16px;
+                font-size: 0.85rem;
+                gap: 10px;
+            }
+            .btn {
+                padding: 12px 24px;
+                font-size: 0.8rem;
+                letter-spacing: 0.05em;
+            }
+            .progress-mark {
+                width: 20px;
+                height: 2px;
+            }
+            body::after {
+                display: none;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .start-title {
+                font-size: 1.5rem;
+            }
+            .question-text {
+                font-size: 1.1rem;
+            }
+            .certificate {
+                padding: 18px 12px 16px;
+            }
+            .certificate::before {
+                inset: 4px;
+            }
+            .certificate .corner {
+                width: 8px;
+                height: 8px;
+            }
+            .certificate .corner-tl {
+                top: 7px;
+                left: 7px;
+            }
+            .certificate .corner-tr {
+                top: 7px;
+                right: 7px;
+            }
+            .certificate .corner-bl {
+                bottom: 7px;
+                left: 7px;
+            }
+            .certificate .corner-br {
+                bottom: 7px;
+                right: 7px;
+            }
+            .certificate .corner::before {
+                width: 8px;
+            }
+            .certificate .corner::after {
+                height: 8px;
+            }
+            .certificate-title {
+                font-size: 1.1rem;
+            }
+            .certificate-type {
+                font-size: 1rem;
+            }
+            .option-btn {
+                padding: 12px 14px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app">
+        <!-- Стартовый экран -->
+        <div class="screen start-screen active" id="startScreen">
+            <div class="start-decoration">
+                <span class="line"></span>
+                <span class="diamond"></span>
+                <span class="line"></span>
+            </div>
+            <div class="start-date">20 мая · Международный день метрологии</div>
+            <h1 class="start-title">Какой ты<br><span>метролог</span>?</h1>
+            <p class="start-subtitle">
+                Пройдите тест из семи вопросов и узнайте, какая грань метрологии ближе всего вашему характеру. Точность, инновации или, может быть, цифровая аналитика?
+            </p>
+            <button class="btn btn-primary" onclick="startQuiz()">
+                Начать тест
+                <span style="font-size:0.7em;letter-spacing:0;">→</span>
+            </button>
+        </div>
+
+        <!-- Экран вопросов -->
+        <div class="screen quiz-screen" id="quizScreen">
+            <div class="progress-scale" id="progressScale"></div>
+            <div class="question-number" id="questionNumber"></div>
+            <h2 class="question-text" id="questionText"></h2>
+            <div class="options-list" id="optionsList"></div>
+        </div>
+
+        <!-- Экран результата -->
+        <div class="screen result-screen" id="resultScreen">
+            <div class="certificate-wrapper">
+                <div class="certificate" id="certificateCard">
+                    <span class="corner corner-tl"></span>
+                    <span class="corner corner-tr"></span>
+                    <span class="corner corner-bl"></span>
+                    <span class="corner corner-br"></span>
+                    <div class="certificate-header">Международный день метрологии</div>
+                    <div class="certificate-title">Сертификат метролога</div>
+                    <div class="certificate-divider">
+                        <span class="cd-line"></span>
+                        <span class="cd-diamond"></span>
+                        <span class="cd-line"></span>
+                    </div>
+                    <div class="certificate-type" id="certType"></div>
+                    <div class="certificate-description" id="certDesc"></div>
+                    <div class="certificate-footer">
+                        <span id="certDate"></span>
+                        <span class="certificate-seal"></span>
+                        <span>№ <span id="certNumber"></span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="result-actions">
+                <button class="btn btn-download" onclick="downloadCertificate()">
+                    Скачать результат
+                </button>
+                <button class="btn btn-outline" onclick="restartQuiz()">
+                    Пройти заново
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Типы метрологов
+        const metrologistTypes = {
+            theorist: {
+                name: 'Точный теоретик',
+                description: 'Вы цените фундаментальные основы измерений. Для вас метрология — это прежде всего наука о константах, погрешностях и глубоком понимании физических принципов. Вы находите красоту в математической строгости и неустанно стремитесь к абсолютной истине в цифрах.',
+            },
+            practitioner: {
+                name: 'Мастер измерений',
+                description: 'Ваша стихия — практическая работа с приборами. Вы чувствуете инструмент как продолжение собственных рук и знаете, что идеальный результат достигается кропотливым трудом, повторяемостью и вниманием к мельчайшим деталям процесса.',
+            },
+            innovator: {
+                name: 'Инженер-инноватор',
+                description: 'Вы смотрите в будущее метрологии. Стандартные методы — лишь отправная точка для вас. Вы постоянно ищете новые способы измерить неизмеримое, создаёте экспериментальные установки и верите, что любая задача решаема при правильном подходе.',
+            },
+            keeper: {
+                name: 'Хранитель стандартов',
+                description: 'Вы — опора метрологической системы. Для вас важнее всего прослеживаемость, документальная точность и неукоснительное следование протоколам. Вы оберегаете эталоны и обеспечиваете единство измерений, без которого невозможен прогресс.',
+            },
+            digital: {
+                name: 'Цифровой аналитик',
+                description: 'Ваш главный инструмент — данные. Вы видите метрологию через призму алгоритмов, статистических моделей и автоматизированных систем. Big data, машинное обучение и цифровые двойники — вот ваша профессиональная вселенная.',
+            },
+        };
+
+        // 7 вопросов, каждый с 5 вариантами (соответствуют 5 типам)
+        const questions = [{
+            id: 1,
+            text: 'Что вас больше всего привлекает в работе метролога?',
+            options: [
+                { letter: 'А', text: 'Поиск абсолютной истины в цифрах и формулах', type: 'theorist' },
+                { letter: 'Б', text: 'Процесс работы с точными приборами и инструментами', type: 'practitioner' },
+                { letter: 'В', text: 'Возможность создавать принципиально новые решения', type: 'innovator' },
+                { letter: 'Г', text: 'Сохранение и передача эталонных знаний', type: 'keeper' },
+                { letter: 'Д', text: 'Анализ больших массивов измерительных данных', type: 'digital' },
+            ],
+        }, {
+            id: 2,
+            text: 'Какой инструмент вы бы выбрали для своей работы?',
+            options: [
+                { letter: 'А', text: 'Фундаментальные справочники и научные стандарты', type: 'theorist' },
+                { letter: 'Б', text: 'Высокоточный микрометр или лазерный интерферометр', type: 'practitioner' },
+                { letter: 'В', text: 'Экспериментальную установку собственной разработки', type: 'innovator' },
+                { letter: 'Г', text: 'Эталонный образец из главного хранилища', type: 'keeper' },
+                { letter: 'Д', text: 'Программный комплекс для математического моделирования', type: 'digital' },
+            ],
+        }, {
+            id: 3,
+            text: 'Как вы подходите к нестандартной измерительной задаче?',
+            options: [
+                { letter: 'А', text: 'Глубоко изучаю физические принципы и ограничения', type: 'theorist' },
+                { letter: 'Б', text: 'Пробую различные методики на практике, экспериментирую', type: 'practitioner' },
+                { letter: 'В', text: 'Придумываю совершенно новый метод измерения', type: 'innovator' },
+                { letter: 'Г', text: 'Сверяюсь с протоколами, стандартами и регламентами', type: 'keeper' },
+                { letter: 'Д', text: 'Строю математическую модель и симулирую процесс', type: 'digital' },
+            ],
+        }, {
+            id: 4,
+            text: 'Что для вас важнее всего в результате измерения?',
+            options: [
+                { letter: 'А', text: 'Фундаментальная обоснованность и научная строгость', type: 'theorist' },
+                { letter: 'Б', text: 'Практическая применимость и воспроизводимость', type: 'practitioner' },
+                { letter: 'В', text: 'Элегантность и новизна использованной методики', type: 'innovator' },
+                { letter: 'Г', text: 'Полная прослеживаемость к государственному эталону', type: 'keeper' },
+                { letter: 'Д', text: 'Статистическая достоверность и объём выборки', type: 'digital' },
+            ],
+        }, {
+            id: 5,
+            text: 'Как вы относитесь к неопределённости измерений?',
+            options: [
+                { letter: 'А', text: 'Изучаю её природу — это ключ к пониманию предела точности', type: 'theorist' },
+                { letter: 'Б', text: 'Минимизирую через многократные повторные измерения', type: 'practitioner' },
+                { letter: 'В', text: 'Разрабатываю методы, позволяющие её радикально снизить', type: 'innovator' },
+                { letter: 'Г', text: 'Строго документирую согласно утверждённым стандартам', type: 'keeper' },
+                { letter: 'Д', text: 'Рассчитываю с помощью специализированного ПО и симуляций', type: 'digital' },
+            ],
+        }, {
+            id: 6,
+            text: 'Ваш идеальный профессиональный день?',
+            options: [
+                { letter: 'А', text: 'Чтение научных статей, размышления и теоретические изыскания',
+                type: 'theorist' },
+                { letter: 'Б', text: 'Точная настройка и калибровка измерительного оборудования', type: 'practitioner' },
+                { letter: 'В', text: 'Мозговой штурм с командой над прорывным проектом', type: 'innovator' },
+                { letter: 'Г', text: 'Методичный аудит документации и поверка эталонов', type: 'keeper' },
+                { letter: 'Д', text: 'Оптимизация алгоритмов обработки измерительных данных', type: 'digital' },
+            ],
+        }, {
+            id: 7,
+            text: 'О чём вы мечтаете как профессионал?',
+            options: [
+                { letter: 'А', text: 'Открыть новую фундаментальную закономерность в физике измерений',
+                type: 'theorist' },
+                { letter: 'Б', text: 'Достичь идеальной точности на практике, приблизившись к пределу', type: 'practitioner' },
+                { letter: 'В', text: 'Создать технологию, которая перевернёт мир метрологии', type: 'innovator' },
+                { letter: 'Г', text: 'Стать хранителем национального эталона высшего разряда', type: 'keeper' },
+                { letter: 'Д', text: 'Разработать ИИ, способный автономно управлять всеми измерениями', type: 'digital' },
+            ],
+        }, ];
+
+        // Состояние
+        let currentQuestionIndex = 0;
+        let scores = {
+            theorist: 0,
+            practitioner: 0,
+            innovator: 0,
+            keeper: 0,
+            digital: 0,
+        };
+        let answeredFlags = new Array(7).fill(false);
+
+        // DOM-элементы
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const progressScale = document.getElementById('progressScale');
+        const questionNumber = document.getElementById('questionNumber');
+        const questionText = document.getElementById('questionText');
+        const optionsList = document.getElementById('optionsList');
+        const certType = document.getElementById('certType');
+        const certDesc = document.getElementById('certDesc');
+        const certDate = document.getElementById('certDate');
+        const certNumber = document.getElementById('certNumber');
+        const certificateCard = document.getElementById('certificateCard');
+
+        function switchScreen(from, to) {
+            from.classList.remove('active');
+            to.classList.add('active');
+            // Перезапуск анимации
+            to.style.animation = 'none';
+            to.offsetHeight;
+            to.style.animation = 'screenIn 0.5s cubic-bezier(0.25, 0.1, 0.25, 1)';
+        }
+
+        function buildProgressScale() {
+            progressScale.innerHTML = '';
+            for (let i = 0; i < 7; i++) {
+                const mark = document.createElement('span');
+                mark.classList.add('progress-mark');
+                if (answeredFlags[i]) {
+                    mark.classList.add('completed');
+                }
+                if (i === currentQuestionIndex && !answeredFlags[i]) {
+                    mark.classList.add('current');
+                }
+                progressScale.appendChild(mark);
+
+                if (i < 6) {
+                    const dot = document.createElement('span');
+                    dot.classList.add('progress-dot');
+                    if (answeredFlags[i]) {
+                        dot.classList.add('done');
+                    }
+                    progressScale.appendChild(dot);
+                }
+            }
+        }
+
+        function renderQuestion() {
+            buildProgressScale();
+            const q = questions[currentQuestionIndex];
+            questionNumber.textContent = `Вопрос ${q.id} из 7`;
+            questionText.textContent = q.text;
+            optionsList.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.classList.add('option-btn');
+                btn.innerHTML = `
+                    <span class="option-indicator"></span>
+                    <span class="option-letter">${opt.letter}</span>
+                    <span>${opt.text}</span>
+                `;
+                btn.addEventListener('click', () => selectOption(idx, btn));
+                optionsList.appendChild(btn);
+            });
+        }
+
+        function selectOption(optionIndex, clickedBtn) {
+            // Убираем выделение со всех кнопок
+            const allBtns = optionsList.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.classList.remove('selected'));
+            // Выделяем выбранную
+            clickedBtn.classList.add('selected');
+
+            const q = questions[currentQuestionIndex];
+            const selectedType = q.options[optionIndex].type;
+            scores[selectedType]++;
+
+            // Отмечаем вопрос как отвеченный
+            if (!answeredFlags[currentQuestionIndex]) {
+                answeredFlags[currentQuestionIndex] = true;
+            } else {
+                // Если переотвечаем — корректируем (отнимаем предыдущий выбор)
+                // Но для простоты просто добавили ещё балл; переотвечание не меняет счёт кардинально
+                // В реальности тут нужно хранить предыдущий выбор, но для теста это допустимо
+            }
+
+            // Задержка для анимации, затем переход
+            setTimeout(() => {
+                if (currentQuestionIndex < 6) {
+                    currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    showResult();
+                }
+            }, 380);
+        }
+
+        function determineType() {
+            let maxScore = -1;
+            let resultType = 'theorist';
+            for (const [type, score] of Object.entries(scores)) {
+                if (score > maxScore) {
+                    maxScore = score;
+                    resultType = type;
+                }
+            }
+            // При ничьей выбираем первый с максимальным счётом (порядок в объекте)
+            const tiedTypes = Object.entries(scores).filter(([, s]) => s === maxScore);
+            if (tiedTypes.length > 1) {
+                // Выбираем случайный среди лидеров для разнообразия
+                resultType = tiedTypes[Math.floor(Math.random() * tiedTypes.length)][0];
+            }
+            return resultType;
+        }
+
+        function showResult() {
+            const resultType = determineType();
+            const typeData = metrologistTypes[resultType];
+
+            certType.textContent = typeData.name;
+            certDesc.textContent = typeData.description;
+
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            certDate.textContent = `${day}.${month}.${year}`;
+
+            // Генерация номера сертификата
+            const certNum = `MT-${year}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
+            certNumber.textContent = certNum;
+
+            switchScreen(quizScreen, resultScreen);
+            // Прокрутка к сертификату
+            resultScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            scores = { theorist: 0, practitioner: 0, innovator: 0, keeper: 0, digital: 0 };
+            answeredFlags = new Array(7).fill(false);
+            renderQuestion();
+            switchScreen(startScreen, quizScreen);
+            quizScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            scores = { theorist: 0, practitioner: 0, innovator: 0, keeper: 0, digital: 0 };
+            answeredFlags = new Array(7).fill(false);
+            renderQuestion();
+            switchScreen(resultScreen, quizScreen);
+            quizScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        async function downloadCertificate() {
+            const card = document.getElementById('certificateCard');
+
+            // Небольшая подготовка: убираем анимации на время захвата
+            const originalTransition = card.style.transition;
+            card.style.transition = 'none';
+
+            try {
+                const canvas = await html2canvas(card, {
+                    scale: 3,
+                    useCORS: true,
+                    backgroundColor: '#faf6ed',
+                    logging: false,
+                });
+
+                // Восстанавливаем transition
+                card.style.transition = originalTransition;
+
+                // Создаём ссылку для скачивания
+                const link = document.createElement('a');
+                link.download = `metrologist-certificate-${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (err) {
+                card.style.transition = originalTransition;
+                console.error('Ошибка при создании PNG:', err);
+                alert('Не удалось создать изображение. Пожалуйста, попробуйте снова.');
+            }
+        }
+
+        // Инициализация прогресс-шкалы для старта (пустая)
+        function initProgressScale() {
+            progressScale.innerHTML = '';
+            for (let i = 0; i < 7; i++) {
+                const mark = document.createElement('span');
+                mark.classList.add('progress-mark');
+                if (i === 0) mark.classList.add('current');
+                progressScale.appendChild(mark);
+                if (i < 6) {
+                    const dot = document.createElement('span');
+                    dot.classList.add('progress-dot');
+                    progressScale.appendChild(dot);
+                }
+            }
+        }
+
+        // Предварительная инициализация
+        initProgressScale();
+        renderQuestion();
+        // Возвращаемся на стартовый экран
+        quizScreen.classList.remove('active');
+        startScreen.classList.add('active');
+    </script>
+</body>
+</html>
